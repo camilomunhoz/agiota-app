@@ -1,7 +1,7 @@
 .home-screen {
   background-color: transparent;
   padding-top: calc(64px + var(--safe-top));
-  padding-bottom: calc(130px + var(--safe-bottom));
+  padding-bottom: calc(132px + var(--safe-bottom));
 }
 
 .home-body {
@@ -11,14 +11,13 @@
   flex-direction: column;
   position: relative;
   overflow: hidden;
-  padding: 0 16px 8px;
+  padding: 0 24px 20px;
 }
 
 .home-hero {
   position: relative;
   z-index: 1;
   flex-shrink: 0;
-  padding: 0 8px;
 }
 
 .home-illustration-wrap {
@@ -38,7 +37,7 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  margin: 10px 0 12px;
+  margin: 18px 0 20px;
 }
 
 .home-amount-value {
@@ -76,7 +75,7 @@
   min-height: 0;
   background-color: var(--color-bg);
   border-radius: var(--radius-card);
-  padding: 14px 16px 12px 20px;
+  padding: 16px 20px 14px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -119,7 +118,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding-right: 4px;
+  margin-right: -6px;
+  padding-right: 6px;
   padding-bottom: 48px;
 }
 

@@ -196,8 +196,8 @@ export function calculateBalanceSummary(db: AgiotaDatabase): BalanceSummary {
 }
 
 /**
- * Calculates lifetime total spent by Ele and Ela across all registered expenses
- * (excluding settlements so payments are not double-counted as spending).
+ * Calculates lifetime overall balance by Ele and Ela across all registered
+ * expenses and settlements, so that settling a debt balances both totals.
  */
 export function calculateTotalSpent(db: AgiotaDatabase): TotalSpentSummary {
   let eleCents = 0;
@@ -206,6 +206,15 @@ export function calculateTotalSpent(db: AgiotaDatabase): TotalSpentSummary {
   for (const tx of db.transactions) {
     const cents = toCents(tx.finalImpactBRL);
     if (tx.payer === 'ele') {
+      eleCents += cents;
+    } else {
+      elaCents += cents;
+    }
+  }
+
+  for (const st of db.settlements) {
+    const cents = toCents(st.amountBRL);
+    if (st.from === 'ele') {
       eleCents += cents;
     } else {
       elaCents += cents;

@@ -234,20 +234,6 @@ export function TransactionFormScreen({
           </div>
         </div>
 
-        {/* Impact preview pill */}
-        {amountCents > 0 && (
-          <div className="tx-form-impact-pill">
-            <span>
-              Impacto na conta: <strong>{formatBRL(previewImpactBRL)}</strong>
-            </span>
-            {currency !== 'BRL' && (
-              <span className="tx-form-impact-rate">
-                1 {currency} = R$ {parsedExchangeRate.toFixed(4).replace('.', ',')}
-              </span>
-            )}
-          </div>
-        )}
-
         {/* Description + Date */}
         <div className="tx-form-row-inputs">
           <div className="tx-form-field tx-form-field--desc">
@@ -459,7 +445,10 @@ export function TransactionFormScreen({
               <div className="tx-form-submit-btn__gesture">
                 <HandGesture variant="pay" tone="dark" coinColor={payerColor} size={58} />
               </div>
-              <span className="tx-form-submit-btn__label">editar</span>
+              <div className="tx-form-submit-btn__text">
+                <span className="tx-form-submit-btn__amount">{formatBRL(previewImpactBRL)}</span>
+                <span className="tx-form-submit-btn__label">editar</span>
+              </div>
             </motion.button>
           ) : (
             <motion.button
@@ -471,9 +460,12 @@ export function TransactionFormScreen({
               <div className="tx-form-submit-btn__gesture">
                 <HandGesture variant="pay" tone="dark" coinColor={payerColor} size={58} />
               </div>
-              <span className="tx-form-submit-btn__label">
-                {mode === 'edit' ? 'editar' : 'pagar'}
-              </span>
+              <div className="tx-form-submit-btn__text">
+                <span className="tx-form-submit-btn__amount">{formatBRL(previewImpactBRL)}</span>
+                <span className="tx-form-submit-btn__label">
+                  {mode === 'edit' ? 'salvar' : 'pagar'}
+                </span>
+              </div>
             </motion.button>
           )}
         </div>

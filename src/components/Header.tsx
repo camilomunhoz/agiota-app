@@ -12,10 +12,10 @@ export function Header({ onLogoClick }: HeaderProps) {
         type="button"
         className="app-header__brand"
         onClick={onLogoClick}
-        aria-label="Agiota"
+        aria-label="Agiotas"
       >
         <HandGesture variant="logo" tone="dark" size={44} />
-        <span className="app-header__wordmark">agiota</span>
+        <span className="app-header__wordmark">agiotas</span>
       </button>
 
       {/* Menu hamburger visually included, intentionally disabled per specification */}

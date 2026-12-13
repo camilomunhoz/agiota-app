@@ -21,12 +21,29 @@
   gap: 6px;
 }
 
+.settle-amount-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+}
+
 .settle-amount {
   font-size: clamp(38px, 12vw, 50px);
   font-weight: 800;
   letter-spacing: -0.07em;
   line-height: 1.05;
   color: var(--color-primary);
+}
+
+.settle-strikethrough {
+  position: absolute;
+  inset: -4px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 8px);
+  pointer-events: none;
+  overflow: visible;
 }
 
 .settle-copy-status {
@@ -78,20 +95,20 @@
   padding-right: 0;
 }
 
-/* Agiota figure container with exact aspect ratio (never distorted) */
+/* Agiota anchored strictly to bottom edge, growing via real layout width so SVG stays razor-sharp */
 .settle-agiota-stage {
   position: absolute;
+  left: 4px;
+  bottom: -4px;
   z-index: 6;
   padding: 0;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  will-change: transform, left, bottom;
+  justify-content: flex-start;
 }
 
 .settle-agiota-figure {
   position: relative;
-  width: min(214px, 54vw);
 }
 
 .settle-agiota-img {

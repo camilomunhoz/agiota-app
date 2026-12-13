@@ -190,7 +190,7 @@ describe('calculateBalanceSummary & settlement recalculation', () => {
     expect(summary.pose).toBe('EleMagnata');
   });
 
-  it('calculates lifetime total spent excluding settlements', () => {
+  it('calculates lifetime overall balance including settlements', () => {
     const db: AgiotaDatabase = {
       transactions: [
         makeTx({ id: '1', payer: 'ele', finalImpactBRL: 100, createdAt: 100 }),
@@ -202,9 +202,9 @@ describe('calculateBalanceSummary & settlement recalculation', () => {
     };
 
     const totals = calculateTotalSpent(db);
-    expect(totals.eleTotalBRL).toBe(100);
+    expect(totals.eleTotalBRL).toBe(300);
     expect(totals.elaTotalBRL).toBe(300);
-    expect(totals.eleRatioPct).toBe(25);
-    expect(totals.elaRatioPct).toBe(75);
+    expect(totals.eleRatioPct).toBe(50);
+    expect(totals.elaRatioPct).toBe(50);
   });
 });

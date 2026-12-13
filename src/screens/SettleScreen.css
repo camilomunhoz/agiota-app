@@ -1,0 +1,117 @@
+.settle-screen {
+  background-color: transparent;
+  padding-top: calc(136px + var(--safe-top));
+}
+
+.settle-center {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px 210px;
+  gap: 24px;
+}
+
+.settle-amount-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.settle-amount {
+  font-size: clamp(38px, 12vw, 50px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1.05;
+  color: var(--color-primary);
+}
+
+.settle-copy-status {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-primary);
+  padding: 6px 14px;
+  border-radius: 10px;
+  transition: background-color 0.15s ease;
+}
+
+.settle-copy-status:active {
+  background-color: var(--color-surface);
+}
+
+.settle-qr-wrap {
+  padding: 12px;
+  border-radius: 18px;
+  background-color: var(--color-bg);
+  transition: transform 0.12s ease;
+}
+
+.settle-qr-wrap:active {
+  transform: scale(0.97);
+}
+
+.settle-bottom-right {
+  position: absolute;
+  right: 28px;
+  bottom: calc(22px + var(--safe-bottom));
+  height: 210px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 3;
+}
+
+.settle-instruction {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--color-primary);
+  max-width: 132px;
+  text-align: left;
+}
+
+.settle-cancel-btn {
+  padding-right: 0;
+}
+
+/* Agiota figure container with exact aspect ratio (never distorted) */
+.settle-agiota-stage {
+  position: absolute;
+  z-index: 6;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  will-change: transform, left, bottom;
+}
+
+.settle-agiota-figure {
+  position: relative;
+  width: min(214px, 54vw);
+}
+
+.settle-agiota-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.settle-agiota-coin-anchor {
+  position: absolute;
+  aspect-ratio: 1 / 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.settle-agiota-coin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px rgba(30, 30, 30, 0.14);
+}

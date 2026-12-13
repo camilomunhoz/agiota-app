@@ -1,0 +1,42 @@
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px 8px;
+  background-color: var(--color-bg);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.app-header__wordmark {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.app-header__menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  width: 32px;
+  height: 32px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.app-header__menu span {
+  display: block;
+  width: 28px;
+  height: 3.5px;
+  border-radius: 99px;
+  background-color: var(--color-surface);
+}

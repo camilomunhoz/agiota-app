@@ -1,0 +1,74 @@
+.pay-select-screen {
+  background-color: transparent;
+  padding-top: calc(136px + var(--safe-top));
+}
+
+.pay-select-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 24px 16px;
+  gap: 24px;
+}
+
+.pay-select-prompt {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.pay-select-avatars {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.pay-select-avatar-card {
+  width: min(212px, 26vh);
+  height: min(212px, 26vh);
+  background-color: var(--color-surface);
+  border-radius: var(--radius-avatar-lg);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.pay-select-avatar-card:active {
+  background-color: var(--color-surface-hover);
+}
+
+.pay-select-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pay-select-footer {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 12px 24px calc(26px + var(--safe-bottom));
+}
+
+.cancel-link-btn {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  color: var(--color-grey);
+  padding: 8px 16px;
+  border-radius: 12px;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.cancel-link-btn:active {
+  opacity: 0.7;
+  transform: scale(0.96);
+}

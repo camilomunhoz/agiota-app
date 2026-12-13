@@ -1,0 +1,112 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+}
+
+#root {
+  width: 100%;
+  max-width: var(--app-max-width);
+  height: 100dvh;
+  background-color: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (min-width: 460px) {
+  #root {
+    box-shadow: 0 0 40px rgba(30, 30, 30, 0.08);
+  }
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+img {
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Custom subtle scrollbars for inner containers */
+.inner-scroll {
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.inner-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.inner-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.inner-scroll::-webkit-scrollbar-thumb {
+  background: rgba(132, 142, 143, 0.3);
+  border-radius: 999px;
+}
+
+/* Reusable screen layers (transparent over persistent ellipse stage) */
+.screen-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: transparent;
+}
+
+.screen-layer-scroll {
+  position: absolute;
+  top: calc(136px + var(--safe-top));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  background-color: transparent;
+}

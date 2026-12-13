@@ -1,0 +1,142 @@
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+.tx-row:active {
+  background-color: rgba(230, 236, 237, 0.55);
+}
+
+.tx-row__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.tx-row__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.tx-row__dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.tx-row__icon {
+  width: 22px;
+  height: 22px;
+  opacity: 0.28;
+  flex-shrink: 0;
+}
+
+.tx-row__amount {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.tx-row__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  flex: 1;
+}
+
+.tx-row__title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  line-height: 1.25;
+}
+
+.tx-row__date {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-grey);
+  line-height: 1.25;
+}
+
+.tx-row__menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.tx-row__dots-btn {
+  width: 28px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.tx-row__dots-btn:active {
+  background-color: var(--color-surface);
+}
+
+.tx-row__dots-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.tx-row__popover {
+  position: absolute;
+  top: 34px;
+  right: 0;
+  min-width: 128px;
+  background-color: var(--color-bg);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: var(--shadow-popover);
+  border: 1px solid rgba(230, 236, 237, 0.9);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tx-row__popover-item {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+  transition: background-color 0.12s ease;
+}
+
+.tx-row__popover-item:active,
+.tx-row__popover-item:hover {
+  background-color: var(--color-surface);
+}
+
+.tx-row__popover-item--danger {
+  color: var(--color-danger);
+}
+
+.tx-row__popover-item--danger:active,
+.tx-row__popover-item--danger:hover {
+  background-color: var(--color-danger-bg);
+}

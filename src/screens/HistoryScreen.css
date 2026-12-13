@@ -1,0 +1,129 @@
+.history-screen {
+  background-color: transparent;
+  padding-top: calc(64px + var(--safe-top));
+}
+
+.history-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding: 28px 16px calc(20px + var(--safe-bottom));
+  gap: 18px;
+}
+
+.history-card {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-card);
+  padding: 16px 16px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.history-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-shrink: 0;
+}
+
+.history-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-primary);
+}
+
+.history-card__back-btn {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.history-card__back-btn:active {
+  background-color: var(--color-surface-hover);
+  transform: scale(0.96);
+}
+
+.history-card__list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+  padding-bottom: 56px;
+}
+
+.history-card__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.history-card__empty-img {
+  width: 55%;
+  max-width: 180px;
+  object-fit: contain;
+}
+
+.history-totals {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  padding: 0 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.history-totals__bar-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.history-totals__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.history-totals__bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-totals__amounts {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.history-totals__amount {
+  font-size: clamp(20px, 6.2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  color: var(--color-primary);
+}
+
+.history-totals__amount--right {
+  text-align: right;
+}

@@ -1,0 +1,139 @@
+.home-screen {
+  background-color: transparent;
+  padding-top: calc(64px + var(--safe-top));
+  padding-bottom: calc(130px + var(--safe-bottom));
+}
+
+.home-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  padding: 0 16px 8px;
+}
+
+.home-hero {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+
+.home-illustration-wrap {
+  width: 100%;
+  max-height: 22vh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.home-bar-wrap {
+  margin-top: 10px;
+}
+
+.home-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 12px;
+}
+
+.home-amount-value {
+  font-size: clamp(32px, 9.5vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  line-height: 1.05;
+  color: var(--color-primary);
+}
+
+.home-arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  flex-shrink: 0;
+}
+
+.home-arrow--left {
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-right: 17px solid var(--color-ele);
+}
+
+.home-arrow--right {
+  border-top: 10px solid transparent;
+  border-bottom: 10px solid transparent;
+  border-left: 17px solid var(--color-ela);
+}
+
+/* Current Bill white rounded card with internal scroll */
+.home-bill-card {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  background-color: var(--color-bg);
+  border-radius: var(--radius-card);
+  padding: 14px 16px 12px 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.home-bill-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.home-bill-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-primary);
+}
+
+.home-bill-card__history-btn {
+  background-color: var(--color-surface);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 11px;
+  border-radius: var(--radius-sm);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.home-bill-card__history-btn:active {
+  background-color: var(--color-surface-hover);
+  transform: scale(0.96);
+}
+
+.home-bill-card__list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 4px;
+  padding-bottom: 48px;
+}
+
+.home-bill-card__empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.home-bill-card__empty-img {
+  width: 60%;
+  max-width: 190px;
+  max-height: 100%;
+  object-fit: contain;
+}

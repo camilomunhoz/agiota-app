@@ -70,17 +70,28 @@ async function handle(request: Request): Promise<Response> {
     request.method === 'PUT' || request.method === 'POST'
       ? await request.text()
       : null;
-  const { status, data } = await handleDbRequest(
+  const { status, data, etag } = await handleDbRequest(
     request.method,
     rawBody,
     redisStore,
+    request.headers.get('if-none-match'),
   );
+
+  const headers: Record<string, string> = {
+    'Cache-Control': 'no-store',
+  };
+  if (etag) {
+    headers.ETag = etag;
+  }
+
+  if (status === 304) {
+    return new Response(null, { status: 304, headers });
+  }
+
+  headers['Content-Type'] = 'application/json';
   return new Response(JSON.stringify(data), {
     status,
-    headers: {
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
+    headers,
   });
 }
 

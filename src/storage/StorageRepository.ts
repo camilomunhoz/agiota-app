@@ -6,6 +6,7 @@ import type { AgiotaDatabase, Settlement, Transaction } from '../types/domain';
  */
 export interface StorageRepository {
   load(): Promise<AgiotaDatabase>;
+  loadIfChanged(): Promise<AgiotaDatabase | null>;
   save(db: AgiotaDatabase): Promise<void>;
   addTransaction(tx: Transaction): Promise<AgiotaDatabase>;
   updateTransaction(tx: Transaction): Promise<AgiotaDatabase>;

@@ -23,9 +23,22 @@ function readBody(req: IncomingMessage): Promise<string> {
   });
 }
 
-function sendJson(res: ServerResponse, statusCode: number, data: unknown): void {
-  res.setHeader('Content-Type', 'application/json');
+function sendJson(
+  res: ServerResponse,
+  statusCode: number,
+  data: unknown,
+  etag?: string,
+): void {
   res.setHeader('Cache-Control', 'no-store');
+  if (etag) {
+    res.setHeader('ETag', etag);
+  }
+  if (statusCode === 304) {
+    res.statusCode = 304;
+    res.end();
+    return;
+  }
+  res.setHeader('Content-Type', 'application/json');
   res.statusCode = statusCode;
   res.end(JSON.stringify(data));
 }
@@ -80,12 +93,13 @@ function localJsonDbPlugin(configuredPassword: string): Plugin {
           req.method === 'PUT' || req.method === 'POST'
             ? await readBody(req)
             : null;
-        const { status, data } = await handleDbRequest(
+        const { status, data, etag } = await handleDbRequest(
           req.method,
           rawBody,
           localStore,
+          req.headers['if-none-match'],
         );
-        sendJson(res, status, data);
+        sendJson(res, status, data, etag);
       });
     },
   };

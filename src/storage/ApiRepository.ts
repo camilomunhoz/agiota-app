@@ -19,28 +19,61 @@ function buildAuthHeaders(extra?: Record<string, string>): Record<string, string
     : { ...extra };
 }
 
-function handleUnauthorized(status: number): void {
-  if (status === 401) {
-    setStoredAuthToken(null);
-    throw new UnauthorizedError();
-  }
-}
-
 /**
  * Shared API persistence implementation.
  * - In local `npm run dev`, `/api/db` is served by Vite middleware backed by `data/db.json`.
  * - In Vercel production, `/api/db` is served by `api/db.ts` backed by Redis.
  */
 export class ApiRepository implements StorageRepository {
+  private lastEtag: string | null = null;
+
+  private handleUnauthorized(status: number): void {
+    if (status === 401) {
+      this.lastEtag = null;
+      setStoredAuthToken(null);
+      throw new UnauthorizedError();
+    }
+  }
+
+  private captureEtag(res: Response): void {
+    const etag = res.headers.get('etag');
+    if (etag) {
+      this.lastEtag = etag;
+    }
+  }
+
   async load(): Promise<AgiotaDatabase> {
     const res = await fetch(API_ENDPOINT, {
       cache: 'no-store',
       headers: buildAuthHeaders(),
     });
-    handleUnauthorized(res.status);
+    this.handleUnauthorized(res.status);
     if (!res.ok) {
       throw new Error(`Failed to load database (${res.status})`);
     }
+    this.captureEtag(res);
+    const data = await res.json();
+    return normalizeDatabase(data);
+  }
+
+  async loadIfChanged(): Promise<AgiotaDatabase | null> {
+    const headers = this.lastEtag
+      ? buildAuthHeaders({ 'If-None-Match': this.lastEtag })
+      : buildAuthHeaders();
+
+    const res = await fetch(API_ENDPOINT, {
+      cache: 'no-store',
+      headers,
+    });
+    this.handleUnauthorized(res.status);
+    if (res.status === 304) {
+      this.captureEtag(res);
+      return null;
+    }
+    if (!res.ok) {
+      throw new Error(`Failed to load database (${res.status})`);
+    }
+    this.captureEtag(res);
     const data = await res.json();
     return normalizeDatabase(data);
   }
@@ -51,10 +84,11 @@ export class ApiRepository implements StorageRepository {
       headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(db),
     });
-    handleUnauthorized(res.status);
+    this.handleUnauthorized(res.status);
     if (!res.ok) {
       throw new Error(`Failed to save database (${res.status})`);
     }
+    this.captureEtag(res);
   }
 
   async addTransaction(tx: Transaction): Promise<AgiotaDatabase> {
@@ -83,10 +117,11 @@ export class ApiRepository implements StorageRepository {
       headers: buildAuthHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(mutation),
     });
-    handleUnauthorized(res.status);
+    this.handleUnauthorized(res.status);
     if (!res.ok) {
       throw new Error(`Failed to mutate database (${res.status})`);
     }
+    this.captureEtag(res);
     const data = await res.json();
     return normalizeDatabase(data);
   }

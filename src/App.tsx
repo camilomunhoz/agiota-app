@@ -110,33 +110,74 @@ export function App() {
       return;
     }
 
-    const syncDb = () => {
-      storageRepository
-        .load()
-        .then((data) => {
+    const POLL_INTERVAL_MS = 4000;
+    let active = true;
+    let inFlight = false;
+    let pollTimer: number | null = null;
+
+    const syncDb = async (forceFullLoad = false) => {
+      if (inFlight) return;
+      inFlight = true;
+      try {
+        const data = forceFullLoad
+          ? await storageRepository.load()
+          : await storageRepository.loadIfChanged();
+        if (!active) return;
+        if (data !== null) {
           setDb(data);
-          setLoaded(true);
-        })
-        .catch((err) => {
-          if (err instanceof UnauthorizedError) {
-            setAuthenticated(false);
-          }
-          setLoaded(true);
-        });
-    };
-
-    syncDb();
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        syncDb();
+        }
+        setLoaded(true);
+      } catch (err) {
+        if (!active) return;
+        if (err instanceof UnauthorizedError) {
+          setAuthenticated(false);
+        }
+        setLoaded(true);
+      } finally {
+        inFlight = false;
       }
     };
 
-    window.addEventListener('focus', syncDb);
+    const startPolling = () => {
+      if (pollTimer !== null || document.visibilityState !== 'visible') {
+        return;
+      }
+      pollTimer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          void syncDb(false);
+        }
+      }, POLL_INTERVAL_MS);
+    };
+
+    const stopPolling = () => {
+      if (pollTimer !== null) {
+        window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    void syncDb(true);
+    startPolling();
+
+    const handleFocus = () => {
+      void syncDb(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void syncDb(false);
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      window.removeEventListener('focus', syncDb);
+      active = false;
+      stopPolling();
+      window.removeEventListener('focus', handleFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [authenticated]);

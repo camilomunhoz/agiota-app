@@ -1,18 +1,22 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import type { BalanceSummary } from '../types/domain';
-import { formatBRL } from '../utils/format';
+import { PARTICIPANTS } from '../config/pix';
+import { fromCents, toCents } from '../domain/finance';
+import { generatePixBrCode } from '../domain/pix';
+import { MoneyInput } from '../components/MoneyInput';
 import agiotaEle from '../assets/figma/agiota-ele.svg';
 import agiotaEla from '../assets/figma/agiota-ela.svg';
+import penToSquareIcon from '../assets/figma/pen-to-square-regular.svg';
 import './SettleScreen.css';
 
 interface SettleScreenProps {
   balance: BalanceSummary;
-  pixCode: string;
+  initialPixCode: string;
   initialCopied: boolean;
-  onCopyPix: () => Promise<boolean>;
-  onConfirmSettle: () => void;
+  onCopyPix: (code: string) => Promise<boolean>;
+  onConfirmSettle: (amountBRL: number) => void;
   onCancel: () => void;
 }
 
@@ -44,22 +48,60 @@ const AGIOTA_CONFIG = {
 
 export function SettleScreen({
   balance,
-  pixCode,
+  initialPixCode,
   initialCopied,
   onCopyPix,
   onConfirmSettle,
   onCancel,
 }: SettleScreenProps) {
+  const maxCents = toCents(balance.amountOwedBRL);
+  const [settleCents, setSettleCents] = useState<number>(maxCents);
   const [copied, setCopied] = useState(initialCopied);
   const [copyPulse, setCopyPulse] = useState(0);
   const [settling, setSettling] = useState(false);
 
+  const amountInputRef = useRef<HTMLInputElement>(null);
+
   const creditor = balance.creditor ?? 'ela';
   const cfg = AGIOTA_CONFIG[creditor];
+  const effectiveCents = settleCents > 0 ? Math.min(settleCents, maxCents) : maxCents;
+  const effectiveAmountBRL = fromCents(effectiveCents);
+
+  const pixCode = useMemo(() => {
+    if (effectiveCents === maxCents) {
+      return initialPixCode;
+    }
+    const recipient = PARTICIPANTS[creditor];
+    return generatePixBrCode({
+      pixKey: recipient.pixKey,
+      merchantName: recipient.pixName,
+      merchantCity: recipient.pixCity,
+      amountBRL: effectiveAmountBRL,
+      txid: 'AGIOTA',
+    });
+  }, [creditor, effectiveAmountBRL, effectiveCents, initialPixCode, maxCents]);
+
+  function handleFocusInput() {
+    if (settling) return;
+    amountInputRef.current?.focus();
+  }
+
+  function handleBlurInput() {
+    if (settleCents <= 0) {
+      setSettleCents(maxCents);
+    }
+  }
+
+  function handleAmountChange(nextCents: number) {
+    if (nextCents !== settleCents) {
+      setSettleCents(nextCents);
+      setCopied(false);
+    }
+  }
 
   async function handleRecopy() {
     if (settling) return;
-    const ok = await onCopyPix();
+    const ok = await onCopyPix(pixCode);
     if (ok) {
       setCopied(true);
       setCopyPulse((n) => n + 1);
@@ -68,9 +110,11 @@ export function SettleScreen({
 
   function handleAgiotaClick() {
     if (settling) return;
+    amountInputRef.current?.blur();
+    const finalAmount = effectiveAmountBRL;
     setSettling(true);
     window.setTimeout(() => {
-      onConfirmSettle();
+      onConfirmSettle(finalAmount);
     }, 2200);
   }
 
@@ -79,42 +123,69 @@ export function SettleScreen({
       {/* Top amount block: payment value STAYS visible and receives diagonal strikethrough on confirm */}
       <div className="settle-center">
         <div className="settle-amount-block">
-          <div className="settle-amount-wrap">
-            <motion.span
-              className="settle-amount"
+          <div className="settle-amount-row">
+            <motion.div
+              className="settle-amount-wrap"
               animate={{ opacity: settling ? 0.45 : 1 }}
               transition={{ delay: settling ? 0.42 : 0, duration: 0.3 }}
             >
-              {formatBRL(balance.amountOwedBRL)}
-            </motion.span>
-
-            <svg
-              className="settle-strikethrough"
-              viewBox="0 0 260 64"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <motion.line
-                x1="4"
-                y1="52"
-                x2="256"
-                y2="12"
-                stroke={cfg.coinColor}
-                strokeWidth="7"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={
-                  settling
-                    ? { pathLength: 1, opacity: 1 }
-                    : { pathLength: 0, opacity: 0 }
-                }
-                transition={
-                  settling
-                    ? { delay: 0.62, duration: 0.52, ease: [0.22, 1, 0.36, 1] }
-                    : { duration: 0.1 }
-                }
+              <MoneyInput
+                ref={amountInputRef}
+                cents={settleCents}
+                onChangeCents={handleAmountChange}
+                maxCents={maxCents}
+                autoWidth
+                readOnly={settling}
+                onBlur={handleBlurInput}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === 'Escape') {
+                    e.preventDefault();
+                    amountInputRef.current?.blur();
+                  }
+                }}
+                ariaLabel="Valor a acertar"
+                className="settle-money-input"
               />
-            </svg>
+
+              <svg
+                className="settle-strikethrough"
+                viewBox="0 0 260 64"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <motion.line
+                  x1="4"
+                  y1="52"
+                  x2="256"
+                  y2="12"
+                  stroke={cfg.coinColor}
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={
+                    settling
+                      ? { pathLength: 1, opacity: 1 }
+                      : { pathLength: 0, opacity: 0 }
+                  }
+                  transition={
+                    settling
+                      ? { delay: 0.62, duration: 0.52, ease: [0.22, 1, 0.36, 1] }
+                      : { duration: 0.1 }
+                  }
+                />
+              </svg>
+            </motion.div>
+
+            {!settling && (
+              <button
+                type="button"
+                className="settle-edit-btn"
+                onClick={handleFocusInput}
+                aria-label="Editar valor do acerto"
+              >
+                <img src={penToSquareIcon} alt="" className="settle-edit-icon" />
+              </button>
+            )}
           </div>
 
           <motion.button

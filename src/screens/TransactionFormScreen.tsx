@@ -14,6 +14,7 @@ import {
   parseMoneyInputToCents,
 } from '../utils/format';
 import { HandGesture } from '../components/HandGesture';
+import { MoneyInput } from '../components/MoneyInput';
 import avatarEle from '../assets/figma/avatar-ele.svg';
 import avatarEla from '../assets/figma/avatar-ela.svg';
 import iconChevron from '../assets/figma/icon-chevron.svg';
@@ -190,21 +191,16 @@ export function TransactionFormScreen({
           </motion.button>
 
           <div className="tx-form-amount-col">
-            <label className="tx-form-amount-input-wrap">
-              <span className="tx-form-currency-prefix">{currencySymbol}</span>
-              <input
-                type="text"
-                inputMode="numeric"
-                className="tx-form-amount-input"
-                value={centsToMoneyInput(amountCents)}
-                onChange={(e) => {
-                  setAmountCents(parseMoneyInputToCents(e.target.value));
-                  if (errorMsg) setErrorMsg(null);
-                }}
-                readOnly={isReadOnly}
-                aria-label="Valor total"
-              />
-            </label>
+            <MoneyInput
+              cents={amountCents}
+              onChangeCents={(next) => {
+                setAmountCents(next);
+                if (errorMsg) setErrorMsg(null);
+              }}
+              currencySymbol={currencySymbol}
+              readOnly={isReadOnly}
+              ariaLabel="Valor total"
+            />
 
             <button
               type="button"
@@ -229,7 +225,7 @@ export function TransactionFormScreen({
                   </svg>
                 )}
               </span>
-              <span className="tx-form-checkbox-label">Esse valor não está dividido.</span>
+              <span className="tx-form-checkbox-label">Esse valor deve ser dividido.</span>
             </button>
           </div>
         </div>

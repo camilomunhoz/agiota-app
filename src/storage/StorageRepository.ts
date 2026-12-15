@@ -2,8 +2,7 @@ import type { AgiotaDatabase, Settlement, Transaction } from '../types/domain';
 
 /**
  * Decoupled persistence contract.
- * Currently backed by LocalJsonRepository (data/db.json + localStorage fallback).
- * Future migrations (Supabase, Firebase, REST API) only need to implement this interface.
+ * Backed by ApiRepository (`/api/db`: local `data/db.json` in dev, Redis on Vercel).
  */
 export interface StorageRepository {
   load(): Promise<AgiotaDatabase>;

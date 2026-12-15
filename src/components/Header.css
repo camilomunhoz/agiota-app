@@ -22,21 +22,107 @@
   color: var(--color-primary);
 }
 
+.app-header__menu-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
 .app-header__menu {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   gap: 6px;
-  width: 32px;
-  height: 32px;
-  opacity: 0.75;
-  pointer-events: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.app-header__menu:hover,
+.app-header__menu.is-open {
+  background-color: var(--color-surface);
 }
 
 .app-header__menu span {
   display: block;
-  width: 28px;
+  width: 26px;
   height: 3.5px;
   border-radius: 99px;
+  background-color: var(--color-primary);
+}
+
+.app-header__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 176px;
+  padding: 8px;
+  border-radius: 16px;
+  background-color: var(--color-bg);
+  box-shadow: 0 12px 32px rgba(30, 30, 30, 0.14), 0 2px 6px rgba(30, 30, 30, 0.08);
+  border: 1px solid rgba(30, 30, 30, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 30;
+}
+
+.app-header__dropdown-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted, #848e8f);
+  padding: 4px 8px 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.app-header__dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.app-header__dropdown-item:hover {
   background-color: var(--color-surface);
+}
+
+.app-header__dropdown-item.is-selected {
+  background-color: var(--color-surface);
+}
+
+.app-header__dropdown-avatar {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.app-header__dropdown-label {
+  flex: 1;
+}
+
+.app-header__dropdown-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.app-header__dropdown-item.is-ele .app-header__dropdown-dot {
+  background-color: var(--color-ele);
+}
+
+.app-header__dropdown-item.is-ela .app-header__dropdown-dot {
+  background-color: var(--color-ela);
 }

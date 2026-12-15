@@ -9,13 +9,16 @@ import {
   getUnifiedHistory,
 } from './domain/finance';
 import { generatePixBrCode } from './domain/pix';
-import { storageRepository } from './storage/LocalJsonRepository';
+import { storageRepository, UnauthorizedError } from './storage/ApiRepository';
+import { getStoredAuthToken } from './storage/deviceAuth';
+import { getDefaultDeviceUser, setDefaultDeviceUser } from './storage/deviceUser';
 import { getTodayISO } from './utils/format';
 
 import { Header } from './components/Header';
 import { HandGesture } from './components/HandGesture';
 import { HomeScreen } from './screens/HomeScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
+import { LockScreen } from './screens/LockScreen';
 import { PaySelectScreen } from './screens/PaySelectScreen';
 import { TransactionFormScreen } from './screens/TransactionFormScreen';
 import { SettleScreen } from './screens/SettleScreen';
@@ -88,19 +91,55 @@ async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export function App() {
+  const [authenticated, setAuthenticated] = useState<boolean>(() => getStoredAuthToken() !== null);
   const [db, setDb] = useState<AgiotaDatabase>({ transactions: [], settlements: [] });
   const [loaded, setLoaded] = useState(false);
   const [route, setRoute] = useState<Route>({ name: 'home' });
   const [direction, setDirection] = useState<number>(1);
   const [activeFormPayer, setActiveFormPayer] = useState<ParticipantId>('ele');
+  const [defaultUser, setDefaultUser] = useState<ParticipantId | null>(() => getDefaultDeviceUser());
   const [pendingDelete, setPendingDelete] = useState<HistoryItem | null>(null);
 
-  useEffect(() => {
-    storageRepository.load().then((data) => {
-      setDb(data);
-      setLoaded(true);
-    });
+  const handleSelectDefaultUser = useCallback((user: ParticipantId | null) => {
+    setDefaultUser(user);
+    setDefaultDeviceUser(user);
   }, []);
+
+  useEffect(() => {
+    if (!authenticated) {
+      return;
+    }
+
+    const syncDb = () => {
+      storageRepository
+        .load()
+        .then((data) => {
+          setDb(data);
+          setLoaded(true);
+        })
+        .catch((err) => {
+          if (err instanceof UnauthorizedError) {
+            setAuthenticated(false);
+          }
+          setLoaded(true);
+        });
+    };
+
+    syncDb();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncDb();
+      }
+    };
+
+    window.addEventListener('focus', syncDb);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('focus', syncDb);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [authenticated]);
 
   const balance = useMemo(() => calculateBalanceSummary(db), [db]);
   const currentBill = useMemo(() => getCurrentBillTransactions(db), [db]);
@@ -133,52 +172,92 @@ export function App() {
     navigate({ name: 'settle', pixCode, copied }, 1);
   }, [balance.amountOwedBRL, balance.creditor, navigate]);
 
+  const handleAuthError = useCallback((err: unknown) => {
+    if (err instanceof UnauthorizedError) {
+      setAuthenticated(false);
+      return;
+    }
+    throw err;
+  }, []);
+
   const handleCreateTransaction = useCallback(
     async (tx: Transaction) => {
-      const nextDb = await storageRepository.addTransaction(tx);
-      setDb(nextDb);
-      navigate({ name: 'home' }, -1);
+      try {
+        const nextDb = await storageRepository.addTransaction(tx);
+        setDb(nextDb);
+        navigate({ name: 'home' }, -1);
+      } catch (err) {
+        handleAuthError(err);
+      }
     },
-    [navigate],
+    [handleAuthError, navigate],
   );
 
   const handleUpdateTransaction = useCallback(
     async (tx: Transaction, returnTo: 'home' | 'history') => {
-      const nextDb = await storageRepository.updateTransaction(tx);
-      setDb(nextDb);
-      navigate({ name: returnTo }, -1);
+      try {
+        const nextDb = await storageRepository.updateTransaction(tx);
+        setDb(nextDb);
+        navigate({ name: returnTo }, -1);
+      } catch (err) {
+        handleAuthError(err);
+      }
     },
-    [navigate],
+    [handleAuthError, navigate],
   );
 
   const handleConfirmDelete = useCallback(async (item: HistoryItem) => {
-    const nextDb =
-      item.kind === 'transaction'
-        ? await storageRepository.deleteTransaction(item.data.id)
-        : await storageRepository.deleteSettlement(item.data.id);
-    setDb(nextDb);
-    setPendingDelete(null);
-  }, []);
+    try {
+      const nextDb =
+        item.kind === 'transaction'
+          ? await storageRepository.deleteTransaction(item.data.id)
+          : await storageRepository.deleteSettlement(item.data.id);
+      setDb(nextDb);
+      setPendingDelete(null);
+    } catch (err) {
+      setPendingDelete(null);
+      handleAuthError(err);
+    }
+  }, [handleAuthError]);
 
-  const handleConfirmSettle = useCallback(async () => {
-    if (!balance.creditor || !balance.debtor || balance.amountOwedBRL <= 0) {
+  const handleConfirmSettle = useCallback(async (amountBRL: number) => {
+    if (!balance.creditor || !balance.debtor || balance.amountOwedBRL <= 0 || amountBRL <= 0) {
       navigate({ name: 'home' }, -1);
       return;
     }
+
+    const settledAmount = Math.min(amountBRL, balance.amountOwedBRL);
 
     const settlement: Settlement = {
       id: crypto.randomUUID(),
       from: balance.debtor,
       to: balance.creditor,
-      amountBRL: balance.amountOwedBRL,
+      amountBRL: settledAmount,
       date: getTodayISO(),
       createdAt: Date.now(),
     };
 
-    const nextDb = await storageRepository.addSettlement(settlement);
-    setDb(nextDb);
-    navigate({ name: 'home' }, -1);
-  }, [balance.amountOwedBRL, balance.creditor, balance.debtor, navigate]);
+    try {
+      const nextDb = await storageRepository.addSettlement(settlement);
+      setDb(nextDb);
+      navigate({ name: 'home' }, -1);
+    } catch (err) {
+      handleAuthError(err);
+    }
+  }, [balance.amountOwedBRL, balance.creditor, balance.debtor, handleAuthError, navigate]);
+
+  if (!authenticated) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <LockScreen
+          onAuthenticated={() => {
+            setLoaded(false);
+            setAuthenticated(true);
+          }}
+        />
+      </MotionConfig>
+    );
+  }
 
   if (!loaded) {
     return <div className="app-stage" />;
@@ -246,6 +325,8 @@ export function App() {
         >
           <Header
             onLogoClick={isHistory ? () => navigate({ name: 'home' }, -1) : undefined}
+            defaultUser={defaultUser}
+            onSelectDefaultUser={handleSelectDefaultUser}
           />
         </motion.div>
 
@@ -348,9 +429,9 @@ export function App() {
               {route.name === 'settle' && (
                 <SettleScreen
                   balance={balance}
-                  pixCode={route.pixCode}
+                  initialPixCode={route.pixCode}
                   initialCopied={route.copied}
-                  onCopyPix={() => copyToClipboard(route.pixCode)}
+                  onCopyPix={(code) => copyToClipboard(code)}
                   onConfirmSettle={handleConfirmSettle}
                   onCancel={() => navigate({ name: 'home' }, -1)}
                 />
@@ -381,7 +462,9 @@ export function App() {
               }}
               disabled={!canSettle}
             >
-              <span className="home-action-btn__label home-action-btn__label--top">acertar</span>
+              <span className="home-action-btn__label home-action-btn__label--top">
+                {canSettle && defaultUser !== null && balance.creditor === defaultUser ? 'cobrar' : 'acertar'}
+              </span>
               <div className="home-action-btn__gesture home-action-btn__gesture--right">
                 <HandGesture variant="settle" tone="dark" coinColor={settleCoinColor} size={58} />
               </div>

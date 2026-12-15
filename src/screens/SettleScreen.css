@@ -21,6 +21,13 @@
   gap: 6px;
 }
 
+.settle-amount-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 .settle-amount-wrap {
   position: relative;
   display: inline-flex;
@@ -29,12 +36,34 @@
   padding: 0 8px;
 }
 
-.settle-amount {
+.settle-money-input .money-input__prefix,
+.settle-money-input .money-input__sizer,
+.settle-money-input .money-input__field {
   font-size: clamp(38px, 12vw, 50px);
-  font-weight: 800;
-  letter-spacing: -0.07em;
   line-height: 1.05;
-  color: var(--color-primary);
+}
+
+.settle-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  opacity: 0.65;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.settle-edit-btn:hover,
+.settle-edit-btn:active {
+  opacity: 1;
+  background-color: var(--color-surface);
+}
+
+.settle-edit-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .settle-strikethrough {

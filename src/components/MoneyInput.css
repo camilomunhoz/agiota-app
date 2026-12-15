@@ -1,0 +1,61 @@
+.money-input-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+  transition: border-color 0.15s ease;
+}
+
+.money-input-wrap.is-auto-width {
+  display: inline-flex;
+  width: fit-content;
+}
+
+.money-input-wrap:focus-within {
+  border-bottom-color: var(--color-surface);
+}
+
+.money-input__prefix {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.money-input__auto-box {
+  display: inline-grid;
+  width: fit-content;
+  align-items: baseline;
+}
+
+.money-input__sizer,
+.money-input__field {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.07em;
+  color: var(--color-primary);
+  padding: 0;
+}
+
+.money-input__auto-box > .money-input__sizer,
+.money-input__auto-box > .money-input__field {
+  grid-area: 1 / 1;
+}
+
+.money-input__auto-box > .money-input__field {
+  width: 0;
+  min-width: 100%;
+}
+
+.money-input__sizer {
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
